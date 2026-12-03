@@ -58,10 +58,14 @@ The runner parses Test262 YAML frontmatter (`flags`, `includes`, `features`,
 (`parse` / `resolution` / `runtime`), and `async` (Promise job queue) tests.
 
 Tests are automatically skipped when they require:
-- Features disabled in upstream QuickJS `2026-06-04` (`Intl.*`, `Temporal`,
-  `ShadowRealm`, `decorators`, `explicit-resource-management`, etc.) or
-  proposals added to Test262 after `2026-06-04`
+- Features skipped in upstream QuickJS `master` `test262.conf` (`ShadowRealm`,
+  `decorators`, `canonical-tz`, `import-defer`, `legacy-regexp`,
+  `source-phase-imports`, `tail-call-optimization`)
+- `Intl.*` / `Temporal` tests only when compiled without `CONFIG_TEMPORAL_INTL`
+  (i.e. MSVC `cl.exe`); on GCC/Clang (`@quickjs.has_temporal_intl() == true`),
+  `Intl.*` and `Temporal` tests are executed
 - Tests excluded in upstream `bellard/quickjs` `test262.conf`
-- Native `$262` host globals not exposed to JS by `@quickjs`
+- Native `$262` host globals or host loaders not exposed to JS by `@quickjs`
   (`$262.detachArrayBuffer`, `$262.evalScript`, `$262.createRealm`, `$262.gc`,
-  `$262.agent`, `IsHTMLDDA`, and `Atomics` / `SharedArrayBuffer`)
+  `$262.agent`, `IsHTMLDDA`, `import-bytes`/`import-text`, and `Atomics` /
+  `SharedArrayBuffer`)

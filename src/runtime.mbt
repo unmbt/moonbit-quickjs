@@ -151,3 +151,13 @@ pub fn Runtime::enable_fs_module_loader(
 pub fn Runtime::disable_module_loader(self : Runtime) -> Unit {
   quickjs_runtime_disable_module_loader(self)
 }
+
+///|
+/// Reports whether QuickJS was compiled with experimental `Temporal` and `Intl`
+/// intrinsics (`CONFIG_TEMPORAL_INTL`).
+///
+/// This is `true` on compilers with native 128-bit integers (GCC/Clang on
+/// Linux, macOS, and Windows) and `false` on MSVC `cl.exe`.
+pub fn has_temporal_intl() -> Bool {
+  quickjs_has_temporal_intl()
+}

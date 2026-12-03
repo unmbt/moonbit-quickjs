@@ -18,6 +18,8 @@ pub let eval_type_indirect : Int32
 
 pub let eval_type_module : Int32
 
+pub fn has_temporal_intl() -> Bool
+
 pub let promise_state_fulfilled : Int32
 
 pub let promise_state_pending : Int32

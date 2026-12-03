@@ -1,33 +1,44 @@
 ///|
-/// Features skipped either because QuickJS 2026-06-04 does not implement them
-/// (matching upstream `test262.conf` plus post-2026-06-04 TC39 proposals) or
-/// because they depend on native host hooks (`$262.createRealm`, `$262.gc`,
-/// `$262.agent`, `IsHTMLDDA`, or OS Atomics disabled on Windows).
+/// Features skipped either because QuickJS master (`1febd3c`) does not
+/// implement them (matching upstream `test262.conf`) or because they depend on
+/// native host hooks (`$262.createRealm`, `$262.gc`, `$262.agent`,
+/// `IsHTMLDDA`, `import-bytes`/`import-text` host loader, or OS Atomics
+/// disabled on Windows).
 let skipped_features : Array[String] = [
-  // Not enabled in upstream QuickJS 2026-06-04 test262.conf
-  "arbitrary-module-namespace-names", "Array.fromAsync", "Atomics.waitAsync", "await-dictionary",
-  "canonical-tz", "decorators", "explicit-resource-management", "immutable-arraybuffer",
-  "import-bytes", "import-defer", "import-text", "Intl-enumeration", "intl-normative-optional",
-  "Intl.DateTimeFormat-datetimestyle", "Intl.DateTimeFormat-dayPeriod", "Intl.DateTimeFormat-extend-timezonename",
-  "Intl.DateTimeFormat-formatRange", "Intl.DateTimeFormat-fractionalSecondDigits",
-  "Intl.DisplayNames", "Intl.DisplayNames-v2", "Intl.DurationFormat", "Intl.Era-monthcode",
-  "Intl.ListFormat", "Intl.Locale", "Intl.Locale-info", "Intl.NumberFormat-unified",
-  "Intl.NumberFormat-v3", "Intl.RelativeTimeFormat", "Intl.Segmenter", "joint-iteration",
-  "legacy-regexp", "nonextensible-applies-to-private", "ShadowRealm", "source-phase-imports",
-  "source-phase-imports-module-source", "tail-call-optimization", "Temporal",
-  // Added to tc39/test262 after bellard/quickjs 2026-06-04
-   "Iterator.prototype.join", "iterator-chunking", "error-stack-accessor",
-  // Require C-level $262 host hooks or OS threads / Atomics (disabled on Windows)
-   "Atomics", "Atomics.pause", "SharedArrayBuffer", "cross-realm", "IsHTMLDDA", "host-gc-required",
+  // Skipped in upstream QuickJS master test262.conf
+  "canonical-tz", "decorators", "import-defer", "legacy-regexp", "ShadowRealm", "source-phase-imports",
+  "source-phase-imports-module-source", "tail-call-optimization",
+  // Require C-level $262 host hooks, custom import loaders, or OS threads / Atomics (disabled on Windows)
+   "Atomics", "Atomics.pause", "Atomics.waitAsync", "SharedArrayBuffer", "cross-realm",
+  "IsHTMLDDA", "host-gc-required", "import-bytes", "import-text",
+]
+
+///|
+/// Temporal / Intl features that are only available when QuickJS is compiled
+/// with `CONFIG_TEMPORAL_INTL` (GCC/Clang with native 128-bit integers).
+let temporal_intl_features : Array[String] = [
+  "Intl-enumeration", "intl-normative-optional", "Intl.DateTimeFormat-datetimestyle",
+  "Intl.DateTimeFormat-dayPeriod", "Intl.DateTimeFormat-extend-timezonename", "Intl.DateTimeFormat-formatRange",
+  "Intl.DateTimeFormat-fractionalSecondDigits", "Intl.DisplayNames", "Intl.DisplayNames-v2",
+  "Intl.DurationFormat", "Intl.Era-monthcode", "Intl.ListFormat", "Intl.Locale",
+  "Intl.Locale-info", "Intl.NumberFormat-unified", "Intl.NumberFormat-v3", "Intl.RelativeTimeFormat",
+  "Intl.Segmenter", "Temporal",
 ]
 
 ///|
 /// Paths explicitly excluded in upstream `bellard/quickjs` `test262.conf`
-/// `[exclude]` (incompatible `caller` checks and non-standard SpiderMonkey
-/// staging tests).
+/// `[exclude]` (incompatible `caller` checks, intentional eval/assignment order
+/// exclusions, and non-standard SpiderMonkey staging tests).
 let upstream_excluded_suffixes : Array[String] = [
   "built-ins/Function/prototype/restricted-property-caller.js", "built-ins/Function/prototype/restricted-property-arguments.js",
-  "built-ins/ThrowTypeError/unique-per-realm-function-proto.js", "staging/sm/Array/frozen-dense-array.js",
+  "built-ins/ThrowTypeError/unique-per-realm-function-proto.js", "language/identifier-resolution/assign-to-global-undefined.js",
+  "language/expressions/assignment/S11.13.1_A6_T1.js", "language/expressions/assignment/S11.13.1_A6_T2.js",
+  "language/expressions/compound-assignment/S11.13.2_A6.1_T1.js", "language/expressions/compound-assignment/S11.13.2_A6.2_T1.js",
+  "language/expressions/compound-assignment/S11.13.2_A6.3_T1.js", "language/expressions/compound-assignment/S11.13.2_A6.4_T1.js",
+  "language/expressions/compound-assignment/S11.13.2_A6.5_T1.js", "language/expressions/compound-assignment/S11.13.2_A6.6_T1.js",
+  "language/expressions/compound-assignment/S11.13.2_A6.7_T1.js", "language/expressions/compound-assignment/S11.13.2_A6.8_T1.js",
+  "language/expressions/compound-assignment/S11.13.2_A6.9_T1.js", "language/expressions/compound-assignment/S11.13.2_A6.10_T1.js",
+  "language/expressions/compound-assignment/S11.13.2_A6.11_T1.js", "staging/sm/Array/frozen-dense-array.js",
   "staging/sm/Iterator/from/wrap-next-not-object-throws.js", "staging/sm/extensions/censor-strict-caller.js",
   "staging/sm/JSON/parse-with-source.js", "staging/sm/Function/builtin-no-construct.js",
   "staging/sm/Function/function-caller-restrictions.js", "staging/sm/Function/function-toString-builtin-name.js",
@@ -53,11 +64,13 @@ pub fn skip_reason(
   source : String,
   meta : TestMetadata,
 ) -> String? {
+  let has_ti = @quickjs.has_temporal_intl()
   let normalized = path.replace_all(old="\\", new="/")
   if normalized.contains("_FIXTURE") {
     return Some("fixture")
   }
-  if normalized.contains("/intl402/") || normalized.has_prefix("intl402/") {
+  if !has_ti &&
+    (normalized.contains("/intl402/") || normalized.has_prefix("intl402/")) {
     return Some("intl402")
   }
   for suffix in upstream_excluded_suffixes {
@@ -72,9 +85,15 @@ pub fn skip_reason(
     if skipped_features.contains(feature) {
       return Some("feature:\{feature}")
     }
-    if feature.has_prefix("Intl.") ||
-      feature.has_prefix("Temporal.") ||
-      feature.has_prefix("decorators") {
+    if feature.has_prefix("decorators") {
+      return Some("feature:\{feature}")
+    }
+    if !has_ti &&
+      (
+        temporal_intl_features.contains(feature) ||
+        feature.has_prefix("Intl.") ||
+        feature.has_prefix("Temporal.")
+      ) {
       return Some("feature:\{feature}")
     }
   }

@@ -1,9 +1,9 @@
 # moonbit-quickjs
 
-[![coverage](https://img.shields.io/codecov/c/github/unmbt/moonbit-quickjs/unmbt/release?label=coverage)](https://codecov.io/gh/unmbt/moonbit-quickjs)
-[![linux](https://img.shields.io/codecov/c/github/unmbt/moonbit-quickjs/unmbt/release?flag=linux&label=linux)](https://codecov.io/gh/unmbt/moonbit-quickjs)
-[![macos](https://img.shields.io/codecov/c/github/unmbt/moonbit-quickjs/unmbt/release?flag=macos&label=macos)](https://codecov.io/gh/unmbt/moonbit-quickjs)
-[![windows](https://img.shields.io/codecov/c/github/unmbt/moonbit-quickjs/unmbt/release?flag=windows&label=windows)](https://codecov.io/gh/unmbt/moonbit-quickjs)
+[![coverage](https://img.shields.io/codecov/c/github/unmbt/moonbit-quickjs/unmbt/latest?label=coverage)](https://codecov.io/gh/unmbt/moonbit-quickjs)
+[![linux](https://img.shields.io/codecov/c/github/unmbt/moonbit-quickjs/unmbt/latest?flag=linux&label=linux)](https://codecov.io/gh/unmbt/moonbit-quickjs)
+[![macos](https://img.shields.io/codecov/c/github/unmbt/moonbit-quickjs/unmbt/latest?flag=macos&label=macos)](https://codecov.io/gh/unmbt/moonbit-quickjs)
+[![windows](https://img.shields.io/codecov/c/github/unmbt/moonbit-quickjs/unmbt/latest?flag=windows&label=windows)](https://codecov.io/gh/unmbt/moonbit-quickjs)
 
 MoonBit bindings for the [QuickJS](https://bellard.org/quickjs/) JavaScript engine.
 
@@ -34,11 +34,13 @@ native backend, so the CRT and ABI always match the final executable:
 - `linux-x64` — `gcc` / `clang`
 - `macos` — `clang`
 
-Only the engine core is built (`quickjs.c`, `cutils.c`, `dtoa.c`,
-`libregexp.c`, `libunicode.c`); `quickjs-libc.c` and the `qjs` CLI are excluded.
-The bindings use `JS_NewRuntime` / `JS_NewContext` directly, so no libc
-helpers are needed. Atomics are disabled on Windows (no pthread dependency),
-matching the previous prebuilt library.
+The engine core (`quickjs.c`, `cutils.c`, `dtoa.c`, `libregexp.c`,
+`libunicode.c`) is always built, while `quickjs-libc.c` and the `qjs` CLI are
+excluded. Experimental `Temporal` and `Intl` intrinsics (`CONFIG_TEMPORAL_INTL`)
+are vendored and automatically enabled on compilers with native 128-bit
+integers (GCC/Clang on Linux, macOS, and Windows) and gracefully disabled on
+MSVC `cl.exe`; use `@quickjs.has_temporal_intl()` to query availability at
+runtime. Atomics are disabled on Windows (no pthread dependency).
 
 ## Install
 
@@ -200,8 +202,9 @@ python scripts/vendor_quickjs.py --check --source target/quickjs-src
 ## Vendored QuickJS C Sources
 
 `src/` contains the QuickJS engine sources from
-[bellard/quickjs](https://github.com/bellard/quickjs.git), version `2026-06-04`
-(commit `3d5e064e9dd67c70f7962836505a7fa067bf0a4e`). They are listed in
+[bellard/quickjs](https://github.com/bellard/quickjs.git), `master` commit
+`1febd3c32a91a246a452428b33020a4a5ebc2c21` (`2026-11-28`, post-`2026-06-04`),
+including the experimental `intl/` and `temporal/` modules. They are listed in
 `src/moon.pkg` under `native-stub`, so `moon` compiles and links them together
 with `stub.c` for every native build.
 
@@ -224,7 +227,7 @@ To refresh the vendored sources from an upstream checkout:
 
 ```text
 git clone https://github.com/bellard/quickjs.git target/quickjs-src
-git -C target/quickjs-src checkout 3d5e064e9dd67c70f7962836505a7fa067bf0a4e
+git -C target/quickjs-src checkout 1febd3c32a91a246a452428b33020a4a5ebc2c21
 python scripts/vendor_quickjs.py --source target/quickjs-src
 moon test --target native
 ```

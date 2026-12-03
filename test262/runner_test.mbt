@@ -83,9 +83,13 @@ test "skip_reason filters fixtures, intl, unsupported features, and host hooks" 
     @quickjs_test262.skip_reason("test/foo_FIXTURE.js", "", plain),
     content="Some(\"fixture\")",
   )
-  debug_inspect(
+  assert_eq(
     @quickjs_test262.skip_reason("test/intl402/Collator/basic.js", "", plain),
-    content="Some(\"intl402\")",
+    if @quickjs.has_temporal_intl() {
+      None
+    } else {
+      Some("intl402")
+    },
   )
   let mod_meta = @quickjs_test262.parse_frontmatter(
     "/*---\nflags: [module]\n---*/",
@@ -104,9 +108,13 @@ test "skip_reason filters fixtures, intl, unsupported features, and host hooks" 
   let intl_meta = @quickjs_test262.parse_frontmatter(
     "/*---\nfeatures: [Temporal]\n---*/",
   )
-  debug_inspect(
+  assert_eq(
     @quickjs_test262.skip_reason("test/built-ins/temporal.js", "", intl_meta),
-    content="Some(\"feature:Temporal\")",
+    if @quickjs.has_temporal_intl() {
+      None
+    } else {
+      Some("feature:Temporal")
+    },
   )
   debug_inspect(
     @quickjs_test262.skip_reason(

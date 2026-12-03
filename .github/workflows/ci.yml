@@ -100,7 +100,7 @@ jobs:
         run: |
           git init target/quickjs-src
           git -C target/quickjs-src remote add origin https://github.com/bellard/quickjs.git
-          git -C target/quickjs-src fetch --depth 1 origin 3d5e064e9dd67c70f7962836505a7fa067bf0a4e
+          git -C target/quickjs-src fetch --depth 1 origin 1febd3c32a91a246a452428b33020a4a5ebc2c21
           git -C target/quickjs-src checkout FETCH_HEAD
           python3 scripts/vendor_quickjs.py --check --source target/quickjs-src
 

@@ -8,7 +8,18 @@
 #define MOONBIT_QUICKJS_BUILD_H
 
 #ifndef CONFIG_VERSION
-#define CONFIG_VERSION "2026-06-04"
+#define CONFIG_VERSION "2026-06-04+git.1febd3c"
+#endif
+
+/* Enable experimental Temporal & Intl support whenever the C compiler provides
+ * native 128-bit integers (GCC/Clang on Linux, macOS, and Windows). MSVC's C
+ * frontend currently lacks both __int128 and _BitInt(128), so Temporal/Intl
+ * are automatically disabled when compiling with cl.exe.
+ */
+#if !defined(CONFIG_TEMPORAL_INTL) && !defined(MOONBIT_QUICKJS_DISABLE_TEMPORAL_INTL)
+#if defined(__SIZEOF_INT128__) || (defined(__STDC_VERSION__) && __STDC_VERSION__ >= 202311L && !defined(_MSC_VER))
+#define CONFIG_TEMPORAL_INTL
+#endif
 #endif
 
 #if defined(_MSC_VER)

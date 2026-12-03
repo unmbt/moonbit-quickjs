@@ -4,6 +4,7 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include "quickjs_build.h"
 #include "moonbit.h"
 #include "quickjs.h"
 
@@ -697,11 +698,28 @@ MOONBIT_FFI_EXPORT int32_t moonbit_quickjs_runtime_disable_module_loader(
   return 0;
 }
 
+MOONBIT_FFI_EXPORT int32_t moonbit_quickjs_has_temporal_intl(void) {
+#ifdef CONFIG_TEMPORAL_INTL
+  return 1;
+#else
+  return 0;
+#endif
+}
+
 MOONBIT_FFI_EXPORT moonbit_quickjs_context_t *moonbit_quickjs_context_new(
   moonbit_quickjs_runtime_t *runtime
 ) {
   JSRuntime *rt = moonbit_quickjs_require_runtime(runtime);
-  return moonbit_quickjs_make_context(JS_NewContext(rt), runtime);
+  JSContext *ctx = JS_NewContext(rt);
+  if (ctx != NULL) {
+#ifdef CONFIG_TEMPORAL_INTL
+    if (JS_AddIntrinsicTemporal(ctx) < 0 || JS_AddIntrinsicIntl(ctx) < 0) {
+      JS_FreeContext(ctx);
+      ctx = NULL;
+    }
+#endif
+  }
+  return moonbit_quickjs_make_context(ctx, runtime);
 }
 
 MOONBIT_FFI_EXPORT int32_t moonbit_quickjs_context_destroy(

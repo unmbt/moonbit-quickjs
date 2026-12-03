@@ -155,3 +155,43 @@ test "filesystem ESM loader supports static, JSON, and dynamic imports" {
   defer failed.destroy()
   assert_true(failed.is_exception())
 }
+
+///|
+test "QuickJS master features and optional Temporal/Intl" {
+  let runtime = @quickjs.Runtime::new()
+  defer runtime.destroy()
+  let context = runtime.new_context()
+  defer context.destroy()
+
+  let check = context.eval(
+    (
+      #|[
+      #|  typeof Array.fromAsync,
+      #|  typeof Promise.allKeyed,
+      #|  typeof Iterator.zip,
+      #|  [1, 2, 3].values().join("-"),
+      #|  [1, 2, 3].values().includes(2),
+      #|].join(",")
+    ),
+  )
+  guard_success(context, check, "failed to evaluate QuickJS master features")
+  defer check.destroy()
+  inspect(
+    check.to_string_lossy(context),
+    content="function,function,function,1-2-3,true",
+  )
+
+  if @quickjs.has_temporal_intl() {
+    let ti = context.eval(
+      (
+        #|[
+        #|  Temporal.PlainDate.from('2026-12-03').add({ days: 7 }).toString(),
+        #|  new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(1234.56),
+        #|].join("|")
+      ),
+    )
+    guard_success(context, ti, "failed to evaluate Temporal/Intl")
+    defer ti.destroy()
+    inspect(ti.to_string_lossy(context), content="2026-12-10|$1,234.56")
+  }
+}

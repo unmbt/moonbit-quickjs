@@ -76,3 +76,7 @@ extern "C" fn quickjs_runtime_enable_fs_module_loader(
 /// Disables ES module loading on this runtime.
 #borrow(runtime)
 extern "C" fn quickjs_runtime_disable_module_loader(runtime : Runtime) -> Unit = "moonbit_quickjs_runtime_disable_module_loader"
+
+///|
+/// Reports whether this build compiled QuickJS with `CONFIG_TEMPORAL_INTL`.
+extern "C" fn quickjs_has_temporal_intl() -> Bool = "moonbit_quickjs_has_temporal_intl"

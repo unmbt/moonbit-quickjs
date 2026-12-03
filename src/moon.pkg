@@ -7,6 +7,9 @@ supported_targets = "+native"
 // QuickJS is compiled from the vendored C sources in this package instead of
 // being linked from a prebuilt quickjs.lib / libquickjs.a. Every stub is
 // compiled by moon's native backend and linked into the final executable.
+// The `qjs_intl_*` and `qjs_temporal_*` wrappers compile the experimental
+// Temporal/Intl modules whenever the C compiler supports 128-bit integers
+// (GCC/Clang on Linux, macOS, and Windows) and compile to empty units on MSVC.
 // See scripts/vendor_quickjs.py for how these sources are produced.
 
 options(
@@ -17,5 +20,30 @@ options(
     "dtoa.c",
     "libregexp.c",
     "libunicode.c",
+    "qjs_intl_intl.c",
+    "qjs_intl_locale.c",
+    "qjs_intl_locale_data.c",
+    "qjs_intl_numberformat.c",
+    "qjs_intl_collator.c",
+    "qjs_intl_datetimeformat.c",
+    "qjs_intl_pluralrules.c",
+    "qjs_intl_listformat.c",
+    "qjs_intl_relativetimeformat.c",
+    "qjs_intl_displaynames.c",
+    "qjs_intl_segmenter.c",
+    "qjs_intl_durationformat.c",
+    "qjs_temporal_temporal.c",
+    "qjs_temporal_instant.c",
+    "qjs_temporal_duration.c",
+    "qjs_temporal_plaintime.c",
+    "qjs_temporal_now.c",
+    "qjs_temporal_plaindate.c",
+    "qjs_temporal_plaindatetime.c",
+    "qjs_temporal_plainyearmonth.c",
+    "qjs_temporal_plainmonthday.c",
+    "qjs_temporal_zoneddatetime.c",
+    "qjs_temporal_calendar.c",
+    "qjs_temporal_timezone.c",
+    "qjs_temporal_tzdata_generated.c",
   ],
 )
