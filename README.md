@@ -1,9 +1,9 @@
 # moonbit-quickjs
 
-[![coverage](https://img.shields.io/codecov/c/github/justjavac/moonbit-quickjs/main?label=coverage)](https://codecov.io/gh/justjavac/moonbit-quickjs)
-[![linux](https://img.shields.io/codecov/c/github/justjavac/moonbit-quickjs/main?flag=linux&label=linux)](https://codecov.io/gh/justjavac/moonbit-quickjs)
-[![macos](https://img.shields.io/codecov/c/github/justjavac/moonbit-quickjs/main?flag=macos&label=macos)](https://codecov.io/gh/justjavac/moonbit-quickjs)
-[![windows](https://img.shields.io/codecov/c/github/justjavac/moonbit-quickjs/main?flag=windows&label=windows)](https://codecov.io/gh/justjavac/moonbit-quickjs)
+[![coverage](https://img.shields.io/codecov/c/github/unmbt/moonbit-quickjs/unmbt/release?label=coverage)](https://codecov.io/gh/unmbt/moonbit-quickjs)
+[![linux](https://img.shields.io/codecov/c/github/unmbt/moonbit-quickjs/unmbt/release?flag=linux&label=linux)](https://codecov.io/gh/unmbt/moonbit-quickjs)
+[![macos](https://img.shields.io/codecov/c/github/unmbt/moonbit-quickjs/unmbt/release?flag=macos&label=macos)](https://codecov.io/gh/unmbt/moonbit-quickjs)
+[![windows](https://img.shields.io/codecov/c/github/unmbt/moonbit-quickjs/unmbt/release?flag=windows&label=windows)](https://codecov.io/gh/unmbt/moonbit-quickjs)
 
 MoonBit bindings for the [QuickJS](https://bellard.org/quickjs/) JavaScript engine.
 
@@ -44,9 +44,13 @@ matching the previous prebuilt library.
 
 Add the package to your MoonBit module:
 
-```bssh
-moon add justjavac/quickjs
+```bash
+moon add unmbt/quickjs
 ```
+
+> **Versioning**: Stable releases (e.g. `0.3.0`) track official QuickJS releases
+> (`2026-06-04`). Pre-release builds (e.g. `0.3.1-dev.YYYYMMDD`) track QuickJS
+> `master` with experimental features.
 
 ## Quick Start
 
@@ -187,8 +191,8 @@ Useful commands while working on the package:
 ```text
 moon check --target native
 moon test --target native -v
-moon coverage analyze -p justjavac/quickjs -- -f summary
-moon coverage analyze -p justjavac/quickjs -- -f cobertura -o coverage-windows.xml
+moon coverage analyze -p unmbt/quickjs -- -f summary
+moon coverage analyze -p unmbt/quickjs -- -f cobertura -o coverage-windows.xml
 moon -C examples check --target native
 python scripts/vendor_quickjs.py --check --source target/quickjs-src
 ```

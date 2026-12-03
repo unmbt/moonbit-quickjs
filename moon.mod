@@ -1,6 +1,6 @@
-name = "justjavac/quickjs"
+name = "unmbt/quickjs"
 
-version = "0.2.0"
+version = "0.3.0"
 
 readme = "README.mbt.md"
 
@@ -8,7 +8,7 @@ import {
   "moonbit-community/ffi@0.1.14",
 }
 
-repository = "https://github.com/justjavac/moonbit-quickjs"
+repository = "https://github.com/unmbt/moonbit-quickjs"
 
 license = "MIT"
 

@@ -1,22 +1,22 @@
-name = "justjavac/quickjs_examples"
+name = "unmbt/quickjs_examples"
 
 version = "0.1.0"
 
 // Resolved from the workspace member (the package under development), so the
 // examples exercise the QuickJS C sources compiled as native stubs.
 import {
-  "justjavac/quickjs@0.2.0",
+  "unmbt/quickjs@0.3.0",
 }
 
 readme = "README.md"
 
-repository = "https://github.com/justjavac/moonbit-quickjs/tree/main/examples"
+repository = "https://github.com/unmbt/moonbit-quickjs/tree/unmbt/release/examples"
 
 license = "MIT"
 
 keywords = [ "quickjs", "examples", "ffi", "native" ]
 
-description = "Runnable examples for justjavac/quickjs."
+description = "Runnable examples for unmbt/quickjs."
 
 preferred_target = "native"
 

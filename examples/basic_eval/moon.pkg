@@ -1,5 +1,5 @@
 import {
-  "justjavac/quickjs",
+  "unmbt/quickjs",
 }
 
 supported_targets = "+native"
