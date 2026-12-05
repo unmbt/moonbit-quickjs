@@ -27,6 +27,14 @@ typedef moonbit_bytes_t (*moonbit_quickjs_module_dispatch_fn)(
   moonbit_bytes_t name
 );
 
+typedef moonbit_quickjs_value_t *(*moonbit_quickjs_value_host_dispatch_fn)(
+  moonbit_quickjs_host_handler_t handler,
+  moonbit_quickjs_context_t *context,
+  moonbit_quickjs_value_t *this_val,
+  moonbit_quickjs_value_t *args_array,
+  int32_t argc
+);
+
 /* Handle magic values. A finalized wrapper is zeroed so that stale MoonBit
  * handles can be diagnosed instead of being silently dereferenced. */
 #define MOONBIT_QUICKJS_RUNTIME_MAGIC 0x514a5254u
@@ -37,7 +45,14 @@ typedef moonbit_bytes_t (*moonbit_quickjs_module_dispatch_fn)(
 typedef struct {
   uint32_t magic;
   int32_t flag;
+  uint64_t deadline_ms;
+  int32_t timed_out;
 } moonbit_quickjs_interrupt_flag_t;
+
+typedef struct moonbit_quickjs_value_host_callback {
+  moonbit_quickjs_value_host_dispatch_fn dispatch;
+  moonbit_quickjs_host_handler_t handler;
+} moonbit_quickjs_value_host_callback_t;
 
 struct moonbit_quickjs_runtime {
   uint32_t magic;
@@ -47,7 +62,13 @@ struct moonbit_quickjs_runtime {
   moonbit_quickjs_context_t *last_job_context;
   moonbit_quickjs_module_dispatch_fn module_dispatch;
   moonbit_quickjs_host_handler_t module_handler;
+  moonbit_quickjs_module_dispatch_fn bytecode_module_dispatch;
+  moonbit_quickjs_host_handler_t bytecode_module_handler;
+  int32_t bytecode_module_rom_data;
   char *module_base_dir;
+  moonbit_bytes_t *rom_buffers;
+  int32_t rom_buffer_count;
+  int32_t rom_buffer_capacity;
 };
 
 struct moonbit_quickjs_context {
@@ -58,6 +79,9 @@ struct moonbit_quickjs_context {
   moonbit_quickjs_host_callback_t *host_callbacks;
   int32_t host_callback_count;
   int32_t host_callback_capacity;
+  moonbit_quickjs_value_host_callback_t *value_host_callbacks;
+  int32_t value_host_callback_count;
+  int32_t value_host_callback_capacity;
 };
 
 struct moonbit_quickjs_value {
@@ -102,12 +126,30 @@ moonbit_quickjs_context_t *moonbit_quickjs_make_context(
   JSContext *context,
   moonbit_quickjs_runtime_t *runtime_owner
 );
+moonbit_quickjs_context_t *moonbit_quickjs_make_context_alias(
+  moonbit_quickjs_context_t *source
+);
 moonbit_quickjs_value_t *moonbit_quickjs_make_value(
   JSValue value,
   moonbit_quickjs_runtime_t *runtime_owner
 );
+int32_t moonbit_quickjs_runtime_pin_rom_buffer(
+  moonbit_quickjs_runtime_t *runtime,
+  moonbit_bytes_t bytes
+);
+void moonbit_quickjs_clear_callback_loaders(
+  moonbit_quickjs_runtime_t *runtime
+);
 
 /* Host callback helpers (stub_host_callback.c) */
 void moonbit_quickjs_host_callback_release(moonbit_quickjs_host_callback_t *entry);
+void moonbit_quickjs_value_host_callback_release(
+  moonbit_quickjs_value_host_callback_t *entry
+);
+JSValue moonbit_quickjs_set_global_path(
+  JSContext *context,
+  const char *path,
+  JSValue func
+);
 
 #endif

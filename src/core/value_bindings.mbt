@@ -82,3 +82,57 @@ extern "C" fn quickjs_value_is_string(value : Value) -> Bool = "moonbit_quickjs_
 /// Checks whether the value is a JavaScript object.
 #borrow(value)
 extern "C" fn quickjs_value_is_object(value : Value) -> Bool = "moonbit_quickjs_value_is_object"
+
+///|
+/// Checks whether the value is a JavaScript function.
+#borrow(context, value)
+extern "C" fn quickjs_value_is_function(
+  context : Context,
+  value : Value,
+) -> Bool = "moonbit_quickjs_value_is_function"
+
+///|
+/// Checks whether the value is a JavaScript Array.
+#borrow(context, value)
+extern "C" fn quickjs_value_is_array(context : Context, value : Value) -> Bool = "moonbit_quickjs_value_is_array"
+
+///|
+/// Checks whether the value is a JavaScript Error instance.
+#borrow(context, value)
+extern "C" fn quickjs_value_is_error(context : Context, value : Value) -> Bool = "moonbit_quickjs_value_is_error"
+
+///|
+/// Checks whether the value is an attached `ArrayBuffer`.
+#borrow(context, value)
+extern "C" fn quickjs_value_is_array_buffer(
+  context : Context,
+  value : Value,
+) -> Bool = "moonbit_quickjs_value_is_array_buffer"
+
+///|
+/// Checks whether the value is a `TypedArray` view.
+#borrow(context, value)
+extern "C" fn quickjs_value_is_typed_array(
+  context : Context,
+  value : Value,
+) -> Bool = "moonbit_quickjs_value_is_typed_array"
+
+///|
+/// Copies the raw bytes of an `ArrayBuffer` or `TypedArray` view into MoonBit `Bytes`.
+#borrow(context, value, out_len)
+extern "C" fn quickjs_value_to_binary_bytes(
+  context : Context,
+  value : Value,
+  out_len : Ref[Int32],
+) -> Bytes = "moonbit_quickjs_value_to_binary_bytes"
+
+///|
+/// Invokes a JavaScript function value with `this_val` and `args`.
+#borrow(context, func, this_val, args)
+extern "C" fn quickjs_value_call(
+  context : Context,
+  func : Value,
+  this_val : Value,
+  argc : Int32,
+  args : FixedArray[Value],
+) -> Value = "moonbit_quickjs_value_call"

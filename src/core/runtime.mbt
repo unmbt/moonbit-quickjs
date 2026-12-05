@@ -29,6 +29,39 @@ pub fn InterruptFlag::set(self : InterruptFlag, value : Bool) -> Unit {
 }
 
 ///|
+/// Arms a monotonic wall-clock timeout in milliseconds on this interrupt flag.
+///
+/// Once the deadline expires while JavaScript is executing, QuickJS aborts the
+/// script with an "interrupted" error even on a single-threaded event loop, and
+/// `InterruptFlag::is_timed_out()` reports `true`. Passing `0` clears the
+/// timeout without touching the manual boolean flag.
+pub fn InterruptFlag::set_timeout_ms(
+  self : InterruptFlag,
+  timeout_ms : UInt64,
+) -> Unit {
+  ignore(quickjs_interrupt_flag_set_timeout_ms(self, timeout_ms))
+}
+
+///|
+/// Clears any active wall-clock timeout and timeout flag on this interrupt flag.
+pub fn InterruptFlag::clear_timeout(self : InterruptFlag) -> Unit {
+  ignore(quickjs_interrupt_flag_clear_timeout(self))
+}
+
+///|
+/// Reports whether this interrupt flag tripped because its wall-clock timeout expired.
+pub fn InterruptFlag::is_timed_out(self : InterruptFlag) -> Bool {
+  quickjs_interrupt_flag_is_timed_out(self)
+}
+
+///|
+/// Clears the manual flag, wall-clock timeout, and timeout status so the flag
+/// can be reused for the next request or execution slice.
+pub fn InterruptFlag::reset(self : InterruptFlag) -> Unit {
+  ignore(quickjs_interrupt_flag_reset(self))
+}
+
+///|
 /// Installs a MoonBit function as the source loader for ES modules.
 ///
 /// The loader receives a module specifier and returns the source text, or
@@ -251,4 +284,37 @@ pub fn Runtime::enable_fs_module_loader(
 /// Removes the ES module loader, whether filesystem-backed or MoonBit-backed.
 pub fn Runtime::disable_module_loader(self : Runtime) -> Unit {
   ignore(quickjs_runtime_disable_module_loader(self))
+}
+
+///|
+/// Installs a MoonBit function as a precompiled bytecode loader for ES modules.
+///
+/// Relative specifiers (`./` and `../`) are normalized against the importing
+/// module's POSIX path while bare specifiers are passed verbatim. Returning
+/// `None` (or empty `Bytes`) surfaces as a QuickJS `ReferenceError` at the
+/// `import` site. When `rom_data` is `true`, QuickJS reads bytecode in-place
+/// via `JS_READ_OBJ_ROM_DATA` and the runtime pins the returned `Bytes` buffers
+/// until `Runtime::destroy()`.
+pub fn Runtime::set_bytecode_module_loader(
+  self : Runtime,
+  loader : (String) -> Bytes?,
+  rom_data~ : Bool = false,
+) -> Bool {
+  let adapted : (Bytes) -> Bytes = fn(name) {
+    match loader(@ffi.from_cstr(name)) {
+      Some(bytecode) => bytecode
+      None => b""
+    }
+  }
+  quickjs_runtime_set_bytecode_module_loader(
+    self,
+    fn(handler, name) { handler(name) },
+    adapted,
+    if rom_data {
+      1
+    } else {
+      0
+    },
+  ) ==
+  0
 }

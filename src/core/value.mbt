@@ -332,3 +332,82 @@ pub fn Value::promise_result(self : Value, context : Context) -> Value {
 pub fn Value::detach_array_buffer(self : Value, context : Context) -> Unit {
   context.detach_array_buffer(self)
 }
+
+///|
+/// Reports whether this value is a JavaScript function.
+pub fn Value::is_function(self : Value, context : Context) -> Bool {
+  quickjs_value_is_function(context, self)
+}
+
+///|
+/// Reports whether this value is a JavaScript Array.
+pub fn Value::is_array(self : Value, context : Context) -> Bool {
+  quickjs_value_is_array(context, self)
+}
+
+///|
+/// Reports whether this value is a JavaScript Error instance.
+pub fn Value::is_error(self : Value, context : Context) -> Bool {
+  quickjs_value_is_error(context, self)
+}
+
+///|
+/// Reports whether this value is an attached `ArrayBuffer`.
+pub fn Value::is_array_buffer(self : Value, context : Context) -> Bool {
+  quickjs_value_is_array_buffer(context, self)
+}
+
+///|
+/// Reports whether this value is a `TypedArray` view (such as `Uint8Array`).
+pub fn Value::is_typed_array(self : Value, context : Context) -> Bool {
+  quickjs_value_is_typed_array(context, self)
+}
+
+///|
+/// Extracts the raw bytes of an `ArrayBuffer` or `TypedArray` view into MoonBit
+/// `Bytes`, respecting `byteOffset` and `byteLength` for subviews.
+pub fn Value::to_bytes(
+  self : Value,
+  context : Context,
+) -> Result[Bytes, QuickJsError] {
+  let length = Ref(0)
+  let bytes = quickjs_value_to_binary_bytes(context, self, length)
+  if length.val < 0 {
+    Err(error_from_context(context))
+  } else {
+    Ok(bytes)
+  }
+}
+
+///|
+/// Invokes this JavaScript function with `this_val` and `args`.
+///
+/// The caller owns the returned `Value` handle (which may be an exception
+/// sentinel) and must destroy it when finished.
+pub fn Value::call(
+  self : Value,
+  context : Context,
+  this_val : Value,
+  args : Array[Value],
+) -> Value {
+  let fixed = FixedArray::from_array(args)
+  quickjs_value_call(context, self, this_val, args.length(), fixed)
+}
+
+///|
+/// Invokes this JavaScript function with `this_val` and `args`, returning
+/// `Err(QuickJsError)` when the call throws.
+pub fn Value::try_call(
+  self : Value,
+  context : Context,
+  this_val : Value,
+  args : Array[Value],
+) -> Result[Value, QuickJsError] {
+  let value = self.call(context, this_val, args)
+  if value.is_exception() {
+    value.destroy()
+    Err(error_from_context(context))
+  } else {
+    Ok(value)
+  }
+}

@@ -522,3 +522,259 @@ pub fn Context::promise_result(self : Context, value : Value) -> Value {
 pub fn Context::detach_array_buffer(self : Context, value : Value) -> Unit {
   ignore(quickjs_value_detach_array_buffer(self, value))
 }
+
+///|
+/// Serializes a compiled function or ES module value into QuickJS bytecode.
+///
+/// Combine `Context::eval(..., flags=eval_type_module | eval_flag_compile_only)`
+/// (or use `Context::compile()`) to produce a bytecode payload that can be
+/// embedded in a native binary and loaded with `Context::read_object_bytecode()`
+/// or `Runtime::set_bytecode_module_loader()`.
+pub fn Context::write_object_bytecode(
+  self : Context,
+  value : Value,
+) -> Result[Bytes, QuickJsError] {
+  let length = Ref(0)
+  let bytes = quickjs_context_write_object_bytecode(self, value, length)
+  if length.val < 0 {
+    Err(error_from_context(self))
+  } else {
+    Ok(bytes)
+  }
+}
+
+///|
+/// Compiles JavaScript source code directly to serialized QuickJS bytecode.
+///
+/// Set `is_module=true` to compile an ES module (whose internal module name is
+/// set to `filename` for module graph resolution).
+pub fn Context::compile(
+  self : Context,
+  code : String,
+  filename~ : String = "<eval>",
+  is_module~ : Bool = false,
+) -> Result[Bytes, QuickJsError] {
+  let code_bytes = @ffi.to_cstr(code)
+  let filename_bytes = @ffi.to_cstr(filename)
+  let length = Ref(0)
+  let bytes = quickjs_context_compile_bytecode(
+    self,
+    code_bytes,
+    cstr_len(code_bytes),
+    filename_bytes,
+    if is_module {
+      1
+    } else {
+      0
+    },
+    length,
+  )
+  if length.val < 0 {
+    Err(error_from_context(self))
+  } else {
+    Ok(bytes)
+  }
+}
+
+///|
+/// Deserializes QuickJS bytecode back into a compiled function or ES module handle.
+///
+/// Only load trusted bytecode produced by the exact same QuickJS version. When
+/// `rom_data` is `true`, `JS_READ_OBJ_ROM_DATA` is enabled and the owning
+/// `Runtime` pins `bytecode` until the runtime is destroyed.
+pub fn Context::read_object_bytecode(
+  self : Context,
+  bytecode : Bytes,
+  rom_data~ : Bool = false,
+) -> Result[Value, QuickJsError] {
+  let value = quickjs_context_read_object_bytecode(
+    self,
+    bytecode,
+    bytecode.length(),
+    if rom_data {
+      1
+    } else {
+      0
+    },
+  )
+  if value.is_exception() {
+    value.destroy()
+    Err(error_from_context(self))
+  } else {
+    Ok(value)
+  }
+}
+
+///|
+/// Resolves (for ES modules) and evaluates a compiled function or module handle.
+///
+/// The caller retains ownership of `func_obj` (for example, to retrieve exports
+/// via `Context::module_namespace(func_obj)` after evaluating an ES module) and
+/// should still destroy both `func_obj` and the returned result handle.
+pub fn Context::eval_function(
+  self : Context,
+  func_obj : Value,
+) -> Result[Value, QuickJsError] {
+  let value = quickjs_context_eval_function(self, func_obj)
+  if value.is_exception() {
+    value.destroy()
+    Err(error_from_context(self))
+  } else {
+    Ok(value)
+  }
+}
+
+///|
+/// Deserializes and evaluates QuickJS bytecode in a single call.
+pub fn Context::eval_bytecode(
+  self : Context,
+  bytecode : Bytes,
+  rom_data~ : Bool = false,
+) -> Result[Value, QuickJsError] {
+  match self.read_object_bytecode(bytecode, rom_data~) {
+    Err(err) => Err(err)
+    Ok(func_obj) => {
+      defer func_obj.destroy()
+      self.eval_function(func_obj)
+    }
+  }
+}
+
+///|
+/// Returns the module namespace object (`default` and named exports) for a
+/// compiled and evaluated ES module handle.
+pub fn Context::module_namespace(
+  self : Context,
+  module_value : Value,
+) -> Result[Value, QuickJsError] {
+  let ns = quickjs_context_module_namespace(self, module_value)
+  if ns.is_exception() {
+    ns.destroy()
+    Err(error_from_context(self))
+  } else {
+    Ok(ns)
+  }
+}
+
+///|
+/// Creates a JavaScript `ArrayBuffer` containing a copy of `data`.
+pub fn Context::new_array_buffer(self : Context, data : Bytes) -> Value {
+  quickjs_context_new_array_buffer(self, data, data.length())
+}
+
+///|
+/// Creates a JavaScript `Uint8Array` containing a copy of `data`.
+pub fn Context::new_uint8_array(self : Context, data : Bytes) -> Value {
+  quickjs_context_new_uint8_array(self, data, data.length())
+}
+
+///|
+/// Creates a pending JavaScript Promise along with its `(resolve, reject)`
+/// functions.
+///
+/// The caller owns all three returned `Value` handles `(promise, resolve, reject)`
+/// and must destroy each one when finished.
+pub fn Context::new_promise_capability(
+  self : Context,
+) -> Result[(Value, Value, Value), QuickJsError] {
+  let tuple = quickjs_context_new_promise_capability(self)
+  if tuple.is_exception() {
+    tuple.destroy()
+    return Err(error_from_context(self))
+  }
+  defer tuple.destroy()
+  let promise = tuple.get_index(self, 0)
+  let resolve = tuple.get_index(self, 1)
+  let reject = tuple.get_index(self, 2)
+  Ok((promise, resolve, reject))
+}
+
+///|
+/// Creates a JavaScript `Error` object with the given message.
+pub fn Context::new_error(self : Context, message : String) -> Value {
+  let msg_bytes = @ffi.to_cstr(message)
+  quickjs_context_new_error(self, msg_bytes, cstr_len(msg_bytes))
+}
+
+///|
+/// Throws a JavaScript `Error` on this context and returns the QuickJS
+/// exception sentinel value.
+pub fn Context::throw_error(self : Context, message : String) -> Value {
+  let msg_bytes = @ffi.to_cstr(message)
+  quickjs_context_throw_error(self, msg_bytes, cstr_len(msg_bytes))
+}
+
+///|
+/// Adapts a Value-level MoonBit callback into the low-level C trampoline shape.
+fn adapt_value_callback(
+  callback : (Context, Value, Array[Value]) -> Result[Value, String],
+) -> (Context, Value, Value, Int32) -> Value {
+  fn(ctx, this_val, args_array, argc) {
+    let args : Array[Value] = Array(capacity=argc)
+    for i = 0; i < argc; i = i + 1 {
+      args.push(args_array.get_index(ctx, i.reinterpret_as_uint()))
+    }
+    defer (for arg in args {
+      arg.destroy()
+    })
+    match callback(ctx, this_val, args) {
+      Ok(result) => {
+        let out = result.dup()
+        result.destroy()
+        out
+      }
+      Err(message) => ctx.throw_error(message)
+    }
+  }
+}
+
+///|
+/// Creates a JavaScript function backed by a Value-level MoonBit callback.
+///
+/// Unlike `Context::define_host_function()`, arguments and return values are
+/// passed directly as `Value` handles with zero JSON serialization, supporting
+/// `Uint8Array`, `ArrayBuffer`, `Promise`, objects, and functions. Returning
+/// `Err(message)` throws a JavaScript `Error` at the call site.
+///
+/// The `this_val` and `args` handles passed to `callback` are borrowed for the
+/// duration of the call; returning one of them directly is safe, and retaining
+/// one beyond the callback requires calling `.dup()`.
+pub fn Context::new_function(
+  self : Context,
+  name : String,
+  callback : (Context, Value, Array[Value]) -> Result[Value, String],
+) -> Value {
+  let name_bytes = @ffi.to_cstr(name)
+  let adapted = adapt_value_callback(callback)
+  quickjs_context_new_function(
+    self,
+    name_bytes,
+    cstr_len(name_bytes),
+    fn(handler, ctx, this_val, args_array, argc) {
+      handler(ctx, this_val, args_array, argc)
+    },
+    adapted,
+  )
+}
+
+///|
+/// Installs a Value-level MoonBit callback at a global or dotted path (for
+/// example `"__ciallo.fetch"`).
+pub fn Context::define_function(
+  self : Context,
+  path : String,
+  callback : (Context, Value, Array[Value]) -> Result[Value, String],
+) -> Bool {
+  let path_bytes = @ffi.to_cstr(path)
+  let adapted = adapt_value_callback(callback)
+  quickjs_context_define_function(
+    self,
+    path_bytes,
+    cstr_len(path_bytes),
+    fn(handler, ctx, this_val, args_array, argc) {
+      handler(ctx, this_val, args_array, argc)
+    },
+    adapted,
+  ) ==
+  0
+}
