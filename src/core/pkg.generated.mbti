@@ -1,5 +1,5 @@
 // Generated using `moon info`, DON'T EDIT IT
-package "justjavac/quickjs/core"
+package "unmbt/quickjs/core"
 
 // Values
 pub let eval_flag_async : Int32

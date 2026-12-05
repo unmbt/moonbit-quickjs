@@ -2,7 +2,7 @@
 
 A cross-platform (Windows, Linux, macOS) MoonBit runner for the official
 [TC39 Test262](https://github.com/tc39/test262) ECMAScript conformance suite,
-built on top of `justjavac/quickjs`.
+built on top of `unmbt/quickjs`.
 
 ## 1. Fetch TC39 Test262
 

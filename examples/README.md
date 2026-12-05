@@ -1,6 +1,6 @@
 # Examples
 
-This directory contains runnable examples for `justjavac/quickjs`.
+This directory contains runnable examples for `unmbt/quickjs`.
 
 From the repository root, you can run them with:
 

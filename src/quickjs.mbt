@@ -1,7 +1,7 @@
 ///|
-/// Public facade for `justjavac/quickjs`.
+/// Public facade for `unmbt/quickjs`.
 ///
-/// The implementation lives in `justjavac/quickjs/core`; this package only
+/// The implementation lives in `unmbt/quickjs/core`; this package only
 /// re-exports it so existing users keep importing `@quickjs` and calling
 /// `@quickjs.Runtime::new()`, `@quickjs.Context::eval()`, and so on.
 pub using @core {

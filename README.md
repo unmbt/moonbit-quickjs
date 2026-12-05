@@ -1,9 +1,9 @@
 # moonbit-quickjs
 
-[![coverage](https://img.shields.io/codecov/c/github/justjavac/moonbit-quickjs/main?label=coverage)](https://codecov.io/gh/justjavac/moonbit-quickjs)
-[![linux](https://img.shields.io/codecov/c/github/justjavac/moonbit-quickjs/main?flag=linux&label=linux)](https://codecov.io/gh/justjavac/moonbit-quickjs)
-[![macos](https://img.shields.io/codecov/c/github/justjavac/moonbit-quickjs/main?flag=macos&label=macos)](https://codecov.io/gh/justjavac/moonbit-quickjs)
-[![windows](https://img.shields.io/codecov/c/github/justjavac/moonbit-quickjs/main?flag=windows&label=windows)](https://codecov.io/gh/justjavac/moonbit-quickjs)
+[![coverage](https://img.shields.io/codecov/c/github/Wyatex/moonbit-quickjs/unmbt/release?label=coverage)](https://codecov.io/gh/Wyatex/moonbit-quickjs)
+[![linux](https://img.shields.io/codecov/c/github/Wyatex/moonbit-quickjs/unmbt/release?flag=linux&label=linux)](https://codecov.io/gh/Wyatex/moonbit-quickjs)
+[![macos](https://img.shields.io/codecov/c/github/Wyatex/moonbit-quickjs/unmbt/release?flag=macos&label=macos)](https://codecov.io/gh/Wyatex/moonbit-quickjs)
+[![windows](https://img.shields.io/codecov/c/github/Wyatex/moonbit-quickjs/unmbt/release?flag=windows&label=windows)](https://codecov.io/gh/Wyatex/moonbit-quickjs)
 
 MoonBit bindings for the [QuickJS](https://bellard.org/quickjs/) JavaScript engine.
 
@@ -50,7 +50,7 @@ matching the previous prebuilt library.
 Add the package to your MoonBit module:
 
 ```bssh
-moon add justjavac/quickjs
+moon add unmbt/quickjs
 ```
 
 ## Quick Start
@@ -244,8 +244,8 @@ Useful commands while working on the package:
 ```text
 moon check --target native
 moon test --target native -v
-moon coverage analyze -p justjavac/quickjs/core -- -f summary
-moon coverage analyze -p justjavac/quickjs/core -- -f cobertura -o coverage-windows.xml
+moon coverage analyze -p unmbt/quickjs/core -- -f summary
+moon coverage analyze -p unmbt/quickjs/core -- -f cobertura -o coverage-windows.xml
 moon -C examples check --target native
 python scripts/vendor_quickjs.py --check --source target/quickjs-src
 moon run scripts/vendor_quickjs.mbtx --check --source target/quickjs-src
@@ -254,7 +254,7 @@ moon run scripts/vendor_quickjs.mbtx --check --source target/quickjs-src
 The module is split into three internal packages: `src` is the facade that
 re-exports the public API, `src/core` holds the MoonBit types and methods, and
 `src/native` holds the vendored C engine and stubs. Users still import
-`justjavac/quickjs` and call `@quickjs.*`; the split only changes where the
+`unmbt/quickjs` and call `@quickjs.*`; the split only changes where the
 implementation lives.
 
 ## Vendored QuickJS C Sources

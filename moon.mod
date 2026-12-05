@@ -1,6 +1,6 @@
-name = "justjavac/quickjs"
+name = "unmbt/quickjs"
 
-version = "0.2.2"
+version = "0.4.0"
 
 readme = "src/README.mbt.md"
 
@@ -9,7 +9,7 @@ import {
   "moonbitlang/x@0.4.48",
 }
 
-repository = "https://github.com/justjavac/moonbit-quickjs"
+repository = "https://github.com/Wyatex/moonbit-quickjs"
 
 license = "MIT"
 
